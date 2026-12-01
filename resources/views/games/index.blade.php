@@ -7,7 +7,9 @@
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="h4 mb-0">Catalog</h2>
-            <a href="{{ route('games.create') }}" class="btn btn-sm btn-success">Add New Game</a>
+            @auth
+                <a href="{{ route('games.create') }}" class="btn btn-sm btn-success">+ Add New Game</a>
+            @endauth
         </div>
 
         <!-- Search, Filter, and Sort Form -->
@@ -60,7 +62,9 @@
                         <th>Genre</th>
                         <th>Year</th>
                         <th>Mode</th>
-                        <th>Actions</th>
+                        @auth
+                            <th>Actions</th>
+                        @endauth
                     </tr>
                 </thead>
                 <tbody>
@@ -76,18 +80,20 @@
                             <td><span class="badge bg-secondary">{{ $game->genre->name }}</span></td>
                             <td>{{ $game->release_year }}</td>
                             <td>{{ $game->is_multiplayer ? 'Multiplayer' : 'Single-player' }}</td>
-                            <td>
-                                <a href="{{ route('games.edit', $game) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form action="{{ route('games.destroy', $game) }}" method="POST" onsubmit="return confirm('Delete this record?')" style="display:inline;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                </form>
-                            </td>
+                            @auth
+                                <td>
+                                    <a href="{{ route('games.edit', $game) }}" class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="{{ route('games.destroy', $game) }}" method="POST" onsubmit="return confirm('Delete this record?')" style="display:inline;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            @endauth
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-danger py-4">
+                            <td colspan="{{ auth()->check() ? 7 : 6 }}" class="text-center text-danger py-4">
                                 No video games found.
                             </td>
                         </tr>
